@@ -1,0 +1,129 @@
+<div class="max-w-4xl mx-auto max-h-[90vh] overflow-hidden flex flex-col">
+
+  <div class="border-b border-gray-200 px-6 py-4 flex justify-between items-center">
+    <h2 class="text-xl font-semibold text-gray-800 flex items-center gap-2">
+      <mat-icon class="text-gray-600">person</mat-icon>
+      Detalles del Cliente
+    </h2>
+    <button mat-icon-button (click)="onClose()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="flex-1 overflow-y-auto p-6">
+    @if (error()) {
+      <div class="flex flex-col items-center justify-center py-12">
+        <mat-icon class="text-red-400 text-5xl mb-2">error_outline</mat-icon>
+        <p class="text-sm text-red-600">{{ error() }}</p>
+      </div>
+    } @else if (cliente()) {
+
+      <div class="mb-8">
+        <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-4">Información Personal</h3>
+
+        <div class="space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+
+            <div>
+              <label class="text-xs text-gray-500">Nombre Completo</label>
+              <p class="text-sm text-gray-900 mt-0.5">{{ cliente()!.nombres }} {{ cliente()!.apellidos }}</p>
+            </div>
+
+            <div>
+              <label class="text-xs text-gray-500">DNI</label>
+              <p class="text-sm text-gray-900 mt-0.5">{{ cliente()!.dni }}</p>
+            </div>
+
+            <div>
+              <label class="text-xs text-gray-500">Teléfono</label>
+              <p class="text-sm text-gray-900 mt-0.5">{{ cliente()!.telefono || 'Sin teléfono registrado' }}</p>
+            </div>
+
+            <div>
+              <label class="text-xs text-gray-500">Email</label>
+              <p class="text-sm text-gray-900 mt-0.5">{{ cliente()!.email }}</p>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="text-xs text-gray-500">Dirección</label>
+              <p class="text-sm text-gray-900 mt-0.5">{{ cliente()!.direccion || 'Sin dirección registrada' }}</p>
+            </div>
+
+            <div>
+              <label class="text-xs text-gray-500">Estado</label>
+              <div class="mt-1">
+                <span [ngClass]="{
+                  'bg-green-50 text-green-700 border-green-200': cliente()!.estado === 'activo',
+                  'bg-gray-50 text-gray-700 border-gray-200': cliente()!.estado === 'inactivo'
+                }" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border">
+                  <span class="w-1.5 h-1.5 rounded-full" [ngClass]="{
+                    'bg-green-500': cliente()!.estado === 'activo',
+                    'bg-gray-400': cliente()!.estado === 'inactivo'
+                  }"></span>
+                  {{ cliente()!.estado | titlecase }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <mat-divider class="my-6"></mat-divider>
+
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Mascotas</h3>
+          <span class="text-xs text-gray-400">({{ cliente()!.mascotas.length || 0 }})</span>
+        </div>
+
+        @if (cliente()!.mascotas && cliente()!.mascotas.length > 0) {
+          <div class="space-y-3">
+            @for (mascota of cliente()!.mascotas; track mascota.id) {
+              <div class="border border-gray-200 rounded-lg p-4 hover:border-gray-300 transition-colors">
+
+                <div class="flex items-start justify-between mb-3">
+                  <div>
+                    <h4 class="font-medium text-gray-900">{{ mascota.nombre }}</h4>
+                    <p class="text-xs text-gray-500 mt-0.5">{{ mascota.especie }} • {{ mascota.raza || 'Sin raza registrada' }}</p>
+                  </div>
+                  <span [ngClass]="{
+                    'bg-green-50 text-green-700 border-green-200': mascota.estado === 'activo',
+                    'bg-gray-50 text-gray-700 border-gray-200': mascota.estado === 'inactivo'
+                  }" class="px-2 py-0.5 rounded text-xs font-medium border">
+                    {{ mascota.estado | titlecase }}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <span class="text-gray-500">Edad:</span>
+                    <span class="ml-1 text-gray-900">{{ mascota.edad || 'Sin edad registrada' }} años </span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Peso:</span>
+                    <span class="ml-1 text-gray-900">{{ mascota.peso || 'Sin peso registrado' }} kg</span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Sexo:</span>
+                    <span class="ml-1 text-gray-900">{{ mascota.sexo === 'M' ? 'Macho' : 'Hembra' }}</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="border border-dashed border-gray-300 rounded-lg p-8 text-center">
+            <mat-icon class="text-gray-300 text-4xl mb-2">pets</mat-icon>
+            <p class="text-sm text-gray-500">No hay mascotas registradas</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="border-t border-gray-200 px-6 py-3 bg-gray-50 flex justify-end">
+    <button mat-button (click)="onClose()">
+      Cerrar
+    </button>
+  </div>
+</div>

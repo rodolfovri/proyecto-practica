@@ -1,0 +1,230 @@
+<div class="min-h-screen bg-gray-50 py-8 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <mat-card class="shadow-lg">
+      <mat-card-header class="border-b border-gray-200 pb-4">
+        <div class="w-full flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <mat-card-title class="text-2xl font-semibold text-gray-800">
+              Lista de Clientes
+            </mat-card-title>
+            <button mat-raised-button color="primary" (click)="navigateToForm()"
+                    class="w-full sm:w-auto">
+              <mat-icon>add</mat-icon>
+              <span class="ml-2">Nuevo Cliente</span>
+            </button>
+          </div>
+
+          <!-- Campo de búsqueda -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Buscar por DNI o Nombre</mat-label>
+            <input matInput
+                   [value]="searchTerm()"
+                   (input)="onSearchChange($any($event.target).value)"
+                   placeholder="Ingrese DNI o nombre del cliente">
+            <mat-icon matPrefix>search</mat-icon>
+            @if (searchTerm()) {
+              <button matSuffix mat-icon-button aria-label="Limpiar búsqueda" (click)="limpiarBusqueda()">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </mat-form-field>
+        </div>
+      </mat-card-header>
+
+      <mat-card-content class="pt-6">
+        @if (error()) {
+          <div class="flex flex-col items-center justify-center py-16">
+            <p class="text-red-600 mb-4">{{ error() }}</p>
+            <button mat-raised-button color="primary" (click)="getClientes()">
+              <mat-icon>refresh</mat-icon>
+              <span class="ml-2">Reintentar</span>
+            </button>
+          </div>
+        } @else if (clientes().length === 0) {
+            <div class="text-center py-16">
+              <p class="text-gray-500 text-lg">No hay clientes registrados</p>
+            </div>
+          } @else if (filtrarClientes().length === 0) {
+            <div class="text-center py-16">
+              <mat-icon class="text-gray-400 text-6xl mb-4">search_off</mat-icon>
+              <p class="text-gray-500 text-lg">No se encontraron clientes que coincidan con "{{ searchTerm() }}"</p>
+              <button mat-button color="primary" (click)="limpiarBusqueda()" class="mt-4">
+                <mat-icon>close</mat-icon>
+                Limpiar búsqueda
+              </button>
+            </div>
+          } @else {
+            <div class="overflow-x-auto">
+              <table mat-table [dataSource]="paginacionClientes()" class="mat-elevation-z8 w-full" multiTemplateDataRows>
+
+                <ng-container matColumnDef="expand">
+                  <th mat-header-cell *matHeaderCellDef class="w-12"></th>
+                  <td mat-cell *matCellDef="let cliente" class="w-12">
+                    <button mat-icon-button (click)="toggleRow(cliente); $event.stopPropagation()">
+                      <mat-icon>{{ expandedElement() === cliente ? 'expand_less' : 'expand_more' }}</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="id">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">ID</th>
+                  <td mat-cell *matCellDef="let cliente" class="text-gray-600">{{ cliente.id }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="nombres">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Nombres</th>
+                  <td mat-cell *matCellDef="let cliente" class="text-gray-800 font-medium">{{ cliente.nombres }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="apellidos">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Apellidos</th>
+                  <td mat-cell *matCellDef="let cliente" class="text-gray-800 font-medium">{{ cliente.apellidos }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="dni">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">DNI</th>
+                  <td mat-cell *matCellDef="let cliente" class="text-gray-600">{{ cliente.dni }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="telefono">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Teléfono</th>
+                  <td mat-cell *matCellDef="let cliente" class="text-gray-600">{{ cliente.telefono || 'Sin teléfono registrado' }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="email">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Email</th>
+                  <td mat-cell *matCellDef="let cliente" class="text-gray-600">{{ cliente.email }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="estado">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Estado</th>
+                  <td mat-cell *matCellDef="let cliente">
+                    <span [ngClass]="{
+                      'bg-green-100 text-green-800': cliente.estado === 'activo',
+                      'bg-red-100 text-red-800': cliente.estado === 'inactivo'
+                    }" class="px-3 py-1 rounded-full text-xs font-medium">
+                      {{ cliente.estado | titlecase }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="acciones">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Acciones</th>
+                  <td mat-cell *matCellDef="let cliente">
+                    <div class="flex gap-1">
+                      <button mat-icon-button color="primary" aria-label="Ver detalles"
+                              matTooltip="Ver detalles"
+                              (click)="verCliente(cliente); $event.stopPropagation()">
+                        <mat-icon>visibility</mat-icon>
+                      </button>
+                      <button mat-icon-button color="accent" aria-label="Editar"
+                              matTooltip="Editar"
+                              (click)="editarCliente(cliente); $event.stopPropagation()">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                      <button mat-icon-button color="warn" aria-label="Eliminar"
+                              matTooltip="Eliminar"
+                              (click)="eliminarCliente(cliente); $event.stopPropagation()">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="expandedDetail">
+                  <td mat-cell *matCellDef="let cliente" [attr.colspan]="displayedColumns.length">
+                    <div class="overflow-hidden transition-all duration-300"
+                         [@detailExpand]="cliente === expandedElement() ? 'expanded' : 'collapsed'">
+                      @if (cliente === expandedElement()) {
+                        <div class="bg-gray-50 p-6 my-2 rounded-lg border border-gray-200">
+                          <h3 class="text-lg font-medium text-gray-800 mb-4">
+                            Mascotas de {{ cliente.nombres }} {{ cliente.apellidos }}
+                          </h3>
+
+                          @if (cliente.mascotas && cliente.mascotas.length > 0) {
+                            <div class="overflow-x-auto">
+                              <table mat-table [dataSource]="cliente.mascotas" class="w-full bg-white rounded-lg">
+
+                                <ng-container matColumnDef="nombre">
+                                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Nombre</th>
+                                  <td mat-cell *matCellDef="let mascota" class="text-gray-800 font-medium">{{ mascota.nombre }}</td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="especie">
+                                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Especie</th>
+                                  <td mat-cell *matCellDef="let mascota" class="text-gray-600">{{ mascota.especie }}</td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="raza">
+                                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Raza</th>
+                                  <td mat-cell *matCellDef="let mascota" class="text-gray-600">{{ mascota.raza }}</td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="edad">
+                                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Edad</th>
+                                  <td mat-cell *matCellDef="let mascota" class="text-gray-600">{{ mascota.edad }} años</td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="peso">
+                                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Peso</th>
+                                  <td mat-cell *matCellDef="let mascota" class="text-gray-600">{{ mascota.peso }} kg</td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="sexo">
+                                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Sexo</th>
+                                  <td mat-cell *matCellDef="let mascota" class="text-gray-600">{{ mascota.sexo }}</td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="estado">
+                                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-gray-700">Estado</th>
+                                  <td mat-cell *matCellDef="let mascota">
+                                    <span [ngClass]="{
+                                      'bg-green-100 text-green-800': mascota.estado === 'activo',
+                                      'bg-red-100 text-red-800': mascota.estado === 'inactivo'
+                                    }" class="px-3 py-1 rounded-full text-xs font-medium">
+                                      {{ mascota.estado | titlecase }}
+                                    </span>
+                                  </td>
+                                </ng-container>
+
+                                <tr mat-header-row *matHeaderRowDef="mascotasColumns"></tr>
+                                <tr mat-row *matRowDef="let row; columns: mascotasColumns;"
+                                    class="hover:bg-gray-50 transition-colors"></tr>
+                              </table>
+                            </div>
+                          } @else {
+                            <p class="text-gray-500 text-center py-4">Este cliente no tiene mascotas registradas</p>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns" class="bg-gray-50"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+                    class="hover:bg-gray-50 transition-colors cursor-pointer border-b border-gray-100"></tr>
+                <tr mat-row *matRowDef="let row; columns: ['expandedDetail']"
+                    class="detail-row"></tr>
+              </table>
+            </div>
+
+            <!-- Paginador -->
+            <div class="mt-4 border-t border-gray-200 pt-4">
+              <mat-paginator
+                [length]="filtrarClientes().length"
+                [pageSize]="pageSize()"
+                [pageIndex]="pageIndex()"
+                [pageSizeOptions]="pageSizeOptions"
+                (page)="onPageChange($event)"
+                showFirstLastButtons
+                class="bg-transparent">
+              </mat-paginator>
+            </div>
+          }
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+</div>

@@ -1,0 +1,9 @@
+/* Estilos para el dialog */
+:host {
+  display: block;
+}
+
+/* Ocultar el padding del dialog */
+::ng-deep .custom-dialog-container .mat-mdc-dialog-container .mdc-dialog__surface {
+  padding: 0 !important;
+}

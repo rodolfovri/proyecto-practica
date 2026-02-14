@@ -1,0 +1,11 @@
+<!-- Loader Global -->
+@if (loadingService.loading()) {
+  <div class="fixed inset-0 bg-white bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-8 shadow-xl flex flex-col items-center">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p class="mt-4 text-gray-700 font-medium">Cargando...</p>
+    </div>
+  </div>
+}
+
+<router-outlet />

@@ -1,0 +1,202 @@
+<div class="min-h-screen bg-gray-50 py-8 px-4">
+  <div class="max-w-4xl mx-auto">
+
+    <mat-card class="shadow-lg">
+      <mat-card-header class="border-b border-gray-200 pb-4">
+        <mat-card-title class="text-2xl font-semibold text-gray-800">
+          {{ isEditMode() ? 'Editar Cliente' : 'Registrar Nuevo Cliente' }}
+        </mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content class="pt-6">
+        <form [formGroup]="clienteForm" (ngSubmit)="guardar()">
+
+          <div class="mb-8">
+            <h3 class="text-lg font-medium text-gray-700 mb-6">Datos del Cliente</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Nombres</mat-label>
+                <input matInput formControlName="nombres" placeholder="Ingrese los nombres">
+                @if (clienteForm.get('nombres')?.invalid && clienteForm.get('nombres')?.touched) {
+                  <mat-error>{{ getErrorMessage('nombres') }}</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Apellidos</mat-label>
+                <input matInput formControlName="apellidos" placeholder="Ingrese los apellidos">
+                @if (clienteForm.get('apellidos')?.invalid && clienteForm.get('apellidos')?.touched) {
+                  <mat-error>{{ getErrorMessage('apellidos') }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>DNI</mat-label>
+                <input matInput formControlName="dni" placeholder="12345678" maxlength="8">
+                @if (clienteForm.get('dni')?.invalid && clienteForm.get('dni')?.touched) {
+                  <mat-error>{{ getErrorMessage('dni') }}</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Teléfono</mat-label>
+                <input matInput formControlName="telefono" placeholder="987654321" maxlength="9">
+                @if (clienteForm.get('telefono')?.invalid && clienteForm.get('telefono')?.touched) {
+                  <mat-error>{{ getErrorMessage('telefono') }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Email</mat-label>
+                <input matInput type="email" formControlName="email" placeholder="ejemplo@correo.com">
+                @if (clienteForm.get('email')?.invalid && clienteForm.get('email')?.touched) {
+                  <mat-error>{{ getErrorMessage('email') }}</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Estado</mat-label>
+                <mat-select formControlName="estado">
+                  @for (estado of estadoOptions; track estado) {
+                    <mat-option [value]="estado">{{ estado | titlecase }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="mb-4">
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Dirección</mat-label>
+                <textarea matInput formControlName="direccion" placeholder="Ingrese la dirección completa" rows="2"></textarea>
+                @if (clienteForm.get('direccion')?.invalid && clienteForm.get('direccion')?.touched) {
+                  <mat-error>{{ getErrorMessage('direccion') }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <mat-divider class="my-8"></mat-divider>
+
+          <div class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+              <h3 class="text-lg font-medium text-gray-700">Mascotas</h3>
+              <button mat-raised-button color="primary" type="button" (click)="agregarMascota()"
+                      class="w-full sm:w-auto">
+                <mat-icon>add</mat-icon>
+                <span class="ml-2">Agregar Mascota</span>
+              </button>
+            </div>
+
+            <div formArrayName="mascotas" class="space-y-4">
+              @for (mascota of mascotas.controls; track $index; let i = $index) {
+                <div [formGroupName]="i" class="bg-gray-50 border border-gray-200 rounded-lg p-6">
+
+                  <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-base font-medium text-gray-600">Mascota {{ i + 1 }}</h4>
+                    @if (mascotas.length > 1) {
+                      <button mat-icon-button color="warn" type="button" (click)="removerMascota(i)"
+                              aria-label="Eliminar mascota">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    }
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <mat-form-field appearance="outline" class="w-full">
+                      <mat-label>Nombre</mat-label>
+                      <input matInput formControlName="nombre" placeholder="Nombre de la mascota">
+                      @if (mascotas.at(i).get('nombre')?.invalid && mascotas.at(i).get('nombre')?.touched) {
+                        <mat-error>{{ getMascotaErrorMessage(i, 'nombre') }}</mat-error>
+                      }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="w-full">
+                      <mat-label>Especie</mat-label>
+                      <mat-select formControlName="especie">
+                        @for (especie of especieOptions; track especie) {
+                          <mat-option [value]="especie">{{ especie }}</mat-option>
+                        }
+                      </mat-select>
+                      @if (mascotas.at(i).get('especie')?.invalid && mascotas.at(i).get('especie')?.touched) {
+                        <mat-error>{{ getMascotaErrorMessage(i, 'especie') }}</mat-error>
+                      }
+                    </mat-form-field>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <mat-form-field appearance="outline" class="w-full">
+                      <mat-label>Raza</mat-label>
+                      <input matInput formControlName="raza" placeholder="Raza">
+                      @if (mascotas.at(i).get('raza')?.invalid && mascotas.at(i).get('raza')?.touched) {
+                        <mat-error>{{ getMascotaErrorMessage(i, 'raza') }}</mat-error>
+                      }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="w-full">
+                      <mat-label>Sexo</mat-label>
+                      <mat-select formControlName="sexo">
+                        @for (sexo of sexoOptions; track sexo) {
+                          <mat-option [value]="sexo">{{ sexo | titlecase }}</mat-option>
+                        }
+                      </mat-select>
+                      @if (mascotas.at(i).get('sexo')?.invalid && mascotas.at(i).get('sexo')?.touched) {
+                        <mat-error>{{ getMascotaErrorMessage(i, 'sexo') }}</mat-error>
+                      }
+                    </mat-form-field>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <mat-form-field appearance="outline" class="w-full">
+                      <mat-label>Edad (años)</mat-label>
+                      <input matInput type="number" formControlName="edad" placeholder="0" min="0" max="30">
+                      @if (mascotas.at(i).get('edad')?.invalid && mascotas.at(i).get('edad')?.touched) {
+                        <mat-error>{{ getMascotaErrorMessage(i, 'edad') }}</mat-error>
+                      }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="w-full">
+                      <mat-label>Peso (kg)</mat-label>
+                      <input matInput type="number" formControlName="peso" placeholder="0.0" min="0.1" max="200" step="0.1">
+                      @if (mascotas.at(i).get('peso')?.invalid && mascotas.at(i).get('peso')?.touched) {
+                        <mat-error>{{ getMascotaErrorMessage(i, 'peso') }}</mat-error>
+                      }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="w-full">
+                      <mat-label>Estado</mat-label>
+                      <mat-select formControlName="estado">
+                        @for (estado of estadoOptions; track estado) {
+                          <mat-option [value]="estado">{{ estado | titlecase }}</mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-end gap-3 pt-6 border-t border-gray-200">
+            <button mat-stroked-button type="button" (click)="onCancel()"
+                    class="w-full sm:w-auto order-2 sm:order-1">
+              Cancelar
+            </button>
+            <button mat-raised-button color="primary" type="submit"
+                    class="w-full sm:w-auto order-1 sm:order-2">
+              <div class="flex items-center justify-center gap-2">
+                <mat-icon>save</mat-icon>
+                <span>{{ isEditMode() ? 'Actualizar Cliente' : 'Guardar Cliente' }}</span>
+              </div>
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+</div>

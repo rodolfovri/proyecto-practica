@@ -1,0 +1,20 @@
+
+::ng-deep .detail-row {
+  height: 0 !important;
+  min-height: 0 !important;
+  border: none !important;
+}
+
+::ng-deep .detail-row td {
+  padding: 0 !important;
+  border: none !important;
+}
+
+/* Estilos personalizados para el paginador */
+::ng-deep .mat-mdc-paginator {
+  background: transparent !important;
+}
+
+::ng-deep .mat-mdc-paginator-container {
+  padding: 0 !important;
+}
